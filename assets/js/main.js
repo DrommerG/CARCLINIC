@@ -192,9 +192,58 @@
     const date = form.querySelector('input[type="date"]');
     const today = new Date();
     date.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    form.addEventListener('submit', (e) => {
+    // Cada reserva se envía por FormSubmit al Gmail de CAR CLINIC (la página no tiene servidor propio).
+    const ENDPOINT = 'https://formsubmit.co/ajax/inf.carclinic@gmail.com';
+    const status = form.querySelector('[data-status]');
+    const button = form.querySelector('button[type="submit"]');
+    const say = (text, kind, withWhatsApp) => {
+      status.dataset.kind = kind;
+      status.textContent = text;
+      if (withWhatsApp) {
+        const a = document.createElement('a');
+        a.href = 'https://wa.me/593992230051';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'escríbenos por WhatsApp';
+        status.append(' O ', a, '.');
+      }
+    };
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      form.querySelector('[data-status]').textContent = 'Las reservas en línea todavía no están activas. Tus datos no se enviaron.';
+      const d = Object.fromEntries(new FormData(form));
+      if (d._honey) { form.reset(); say('¡Listo! Tu reserva fue enviada.', 'ok'); return; }
+      const [y, m, day] = (d.fecha || '').split('-');
+      const payload = {
+        _subject: `Nueva reserva web: ${d.servicio} - ${d.nombre}`,
+        _template: 'table',
+        Nombre: d.nombre,
+        'Teléfono': d.telefono,
+        Correo: d.correo || 'No indicado',
+        'Vehículo': d.vehiculo,
+        Servicio: d.servicio,
+        Fecha: day ? `${day}/${m}/${y}` : d.fecha,
+        Horario: d.horario,
+        Comentarios: d.comentarios || 'Sin comentarios',
+        _honey: '',
+      };
+      if (d.correo) payload._replyto = d.correo;
+      button.disabled = true;
+      say('Enviando tu reserva…', 'wait');
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || String(json.success) !== 'true') throw new Error(json.message || res.status);
+        form.reset();
+        say('¡Listo! Tu reserva fue enviada. CAR CLINIC te contactará para confirmarla.', 'ok');
+      } catch (err) {
+        say('No pudimos enviar tu reserva. Inténtalo de nuevo en unos minutos.', 'error', true);
+      } finally {
+        button.disabled = false;
+      }
     });
   }
 })();

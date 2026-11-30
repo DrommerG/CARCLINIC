@@ -521,3 +521,16 @@ body.tint-green .page-hero::after { mix-blend-mode: normal; background: linear-g
 .reduce .wipes__step .wipes__text { order: -1; }
 .reduce .wipes__stage { padding: 6rem var(--gutter); }
 .reduce .wipes__step figure { position: static; height: 70vh; margin-top: 2rem; }
+
+/* Botón flotante de WhatsApp: fijo abajo a la derecha en todas las páginas, por debajo del menú móvil. */
+.wa-float { position: fixed; right: clamp(1rem, 2vw, 1.75rem); bottom: max(clamp(1rem, 2vw, 1.75rem), env(safe-area-inset-bottom)); z-index: 90; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--coral); color: var(--paper); box-shadow: 0 0 0 3px rgba(252, 250, 250, .9), 0 10px 26px rgba(0, 20, 39, .35); transition: background-color .25s, transform .25s; }
+.wa-float svg { width: 32px; height: 32px; fill: currentColor; }
+.wa-float:focus-visible { outline: 3px solid var(--navy); outline-offset: 4px; }
+@media (hover: hover) { .wa-float:hover { background: var(--navy); transform: scale(1.06); } }
+@media (max-width: 900px) { .wa-float { width: 54px; height: 54px; } .wa-float svg { width: 29px; height: 29px; } }
+.nav-open .wa-float { visibility: hidden; }
+.reduce .wa-float { transition: none; }
+.book__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.book__status[data-kind='ok'], .book__status[data-kind='wait'] { color: var(--navy); }
+.book__status a { color: inherit; text-decoration: underline; }
+.book__actions .btn:disabled { opacity: .6; cursor: progress; }
